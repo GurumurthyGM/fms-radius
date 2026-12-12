@@ -1,0 +1,28 @@
+# MySQL 8 tuning for a RADIUS AAA workload: many short indexed point
+# lookups (authorize) plus a steady stream of small writes (accounting).
+[mysqld]
+character-set-server = utf8mb4
+collation-server     = utf8mb4_unicode_ci
+
+# Sum of all pools: FreeRADIUS nodes x sql pool max + app nodes x Hikari max + headroom.
+max_connections = 500
+
+# Give InnoDB most of the RAM on a dedicated host (50-70%).
+innodb_buffer_pool_size = 512M
+innodb_log_buffer_size  = 32M
+# 1 = full ACID durability for accounting/billing data. 2 trades up to ~1s
+# of accounting writes on an OS crash for higher write throughput.
+innodb_flush_log_at_trx_commit = 1
+innodb_flush_method = O_DIRECT
+
+# Close abandoned connections; both connection pools recycle well before this.
+wait_timeout = 600
+
+# Replication-ready (read replicas / failover). Each server needs a unique server-id.
+server-id                = 1
+log_bin                  = mysql-bin
+binlog_expire_logs_seconds = 604800
+gtid_mode                = ON
+enforce_gtid_consistency = ON
+
+skip-name-resolve

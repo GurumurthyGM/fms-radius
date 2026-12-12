@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Edit attribute')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar(${row.ownerLabel() == 'User'} ? 'users' : 'groups')}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Edit ' + ${row.table()} + ' row')}"></header>
+        <main class="page-content">
+            <div th:replace="~{fragments/layout :: flash}"></div>
+            <a th:href="@{${row.backUrl()}}" class="btn btn-sm btn-light mb-3">
+                <span class="material-symbols-rounded">arrow_back</span><span th:text="|${row.ownerLabel()} ${row.owner()}|">User</span></a>
+
+            <div class="md-card" style="max-width: 720px">
+                <div class="md-card-body">
+                    <form th:object="${form}" th:action="@{/admin/attributes/{t}/{id}(t=${row.table()},id=${row.id()})}" method="post" novalidate>
+                        <div class="row g-3">
+                            <div class="col-md-5">
+                                <label class="form-label" for="attribute">Attribute</label>
+                                <input class="form-control" id="attribute" th:field="*{attribute}" list="radius-attributes"
+                                       th:classappend="${#fields.hasErrors('attribute')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:errors="*{attribute}"></div>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label" for="op">Operator</label>
+                                <select class="form-select font-monospace" id="op" th:field="*{op}"
+                                        th:classappend="${#fields.hasErrors('op')} ? 'is-invalid'">
+                                    <th:block th:replace="~{fragments/layout :: operatorOptions}"></th:block>
+                                </select>
+                                <div class="invalid-feedback" th:errors="*{op}"></div>
+                            </div>
+                            <div class="col-md-5">
+                                <label class="form-label" for="value">Value</label>
+                                <input class="form-control" id="value" th:field="*{value}"
+                                       th:classappend="${#fields.hasErrors('value')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:errors="*{value}"></div>
+                            </div>
+                        </div>
+                        <div class="alert alert-light border small mt-3 mb-0">
+                            <strong>Operators:</strong> <code>:=</code> always set (replace) ·
+                            <code>=</code> set if not already present · <code>+=</code> append another instance ·
+                            <code>==</code> <code>!=</code> <code>&gt;</code> <code>=~</code> … compare against the request (check tables only).
+                        </div>
+                        <div class="d-flex gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary"><span class="material-symbols-rounded">save</span>Save</button>
+                            <a th:href="@{${row.backUrl()}}" class="btn btn-light">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <datalist th:replace="~{fragments/layout :: attributeList}"></datalist>
+        </main>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

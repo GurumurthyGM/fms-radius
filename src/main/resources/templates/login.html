@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sign in')}"></head>
+<body>
+<div class="login-wrap">
+    <div class="login-card">
+        <div class="text-center mb-4">
+            <span class="material-symbols-rounded brand-icon d-inline-block mb-3" style="font-size:2rem">router</span>
+            <h1 class="h4 mb-1">RAS RADIUS Admin</h1>
+            <p class="text-secondary small mb-0">Sign in with your admin portal account</p>
+        </div>
+
+        <div th:if="${param.error}" class="alert alert-danger d-flex align-items-center gap-2 py-2" role="alert">
+            <span class="material-symbols-rounded">error</span> Invalid username or password.
+        </div>
+        <div th:if="${param.logout}" class="alert alert-success d-flex align-items-center gap-2 py-2" role="alert">
+            <span class="material-symbols-rounded">check_circle</span> You have been signed out.
+        </div>
+
+        <!--/* th:action adds the CSRF token automatically. */-->
+        <form th:action="@{/login}" method="post" novalidate>
+            <div class="form-floating mb-3">
+                <input type="text" class="form-control" id="username" name="username" placeholder="admin"
+                       autocomplete="username" autofocus required>
+                <label for="username">Username</label>
+            </div>
+            <div class="form-floating mb-4">
+                <input type="password" class="form-control" id="password" name="password" placeholder="Password"
+                       autocomplete="current-password" required>
+                <label for="password">Password</label>
+            </div>
+            <button type="submit" class="btn btn-primary w-100 justify-content-center py-2">
+                <span class="material-symbols-rounded">login</span> Sign in
+            </button>
+        </form>
+    </div>
+</div>
+</body>
+</html>

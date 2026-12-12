@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${user.username()})}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar('users')}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('User: ' + ${user.username()})}"></header>
+        <main class="page-content">
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                <a th:href="@{/admin/users}" class="btn btn-sm btn-light"><span class="material-symbols-rounded">arrow_back</span>Users</a>
+                <span th:each="p : ${user.passwordAttributes()}" class="badge badge-soft-success">
+                    <span class="material-symbols-rounded fs-6">lock</span> <span th:text="${p}">Crypt-Password</span></span>
+                <span th:if="${#lists.isEmpty(user.passwordAttributes())}" class="badge badge-soft-danger">no password</span>
+                <a th:href="@{/admin/accounting(username=${user.username()})}" class="btn btn-sm btn-tonal ms-auto">
+                    <span class="material-symbols-rounded">timeline</span>Sessions</a>
+                <a th:href="@{/admin/postauth(username=${user.username()})}" class="btn btn-sm btn-tonal">
+                    <span class="material-symbols-rounded">verified_user</span>Auth log</a>
+                <form th:if="${isAdmin}" th:action="@{/admin/users/{u}/delete(u=${user.username()})}" method="post" class="d-inline"
+                      th:data-confirm="|Delete user ${user.username()} with all check, reply and group rows? Accounting history is kept.|">
+                    <button class="btn btn-sm btn-outline-danger" type="submit"><span class="material-symbols-rounded">delete</span>Delete user</button>
+                </form>
+            </div>
+
+            <div class="row g-3">
+                <!-- Password -->
+                <div class="col-xl-4" th:if="${isAdmin}">
+                    <div class="md-card h-100">
+                        <div class="md-card-header"><h2 class="md-card-title"><span class="material-symbols-rounded">password</span> Set password</h2></div>
+                        <div class="md-card-body">
+                            <form th:object="${passwordForm}" th:action="@{/admin/users/{u}/password(u=${user.username()})}" method="post" novalidate>
+                                <div class="mb-3">
+                                    <label class="form-label" for="pw">New password</label>
+                                    <input class="form-control" id="pw" type="password" th:field="*{password}" autocomplete="new-password" required minlength="8">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label" for="pw2">Confirm</label>
+                                    <input class="form-control" id="pw2" type="password" th:field="*{confirmPassword}" autocomplete="new-password" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label" for="pwScheme">Hash</label>
+                                    <select class="form-select" id="pwScheme" th:field="*{scheme}">
+                                        <option th:each="s : ${schemes}" th:value="${s}" th:text="${s.attribute()}">SSHA2-512-Password</option>
+                                    </select>
+                                </div>
+                                <div class="form-check form-switch mb-3">
+                                    <input class="form-check-input" type="checkbox" role="switch" id="pwNt" th:field="*{ntHash}">
+                                    <label class="form-check-label" for="pwNt">Also store NT-Password (MS-CHAPv2)</label>
+                                </div>
+                                <p class="form-text">Replaces every stored password attribute, so no old password keeps working.</p>
+                                <button class="btn btn-primary" type="submit"><span class="material-symbols-rounded">lock_reset</span>Update password</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Groups -->
+                <div th:class="${isAdmin} ? 'col-xl-8' : 'col-12'">
+                    <div class="md-card h-100">
+                        <div class="md-card-header"><h2 class="md-card-title"><span class="material-symbols-rounded">groups</span> Groups (radusergroup)</h2></div>
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead><tr><th>Priority</th><th>Group</th><th class="text-end"></th></tr></thead>
+                                <tbody>
+                                <tr th:each="g : ${user.groups()}">
+                                    <td><span class="badge badge-soft-secondary" th:text="${g.priority()}">1</span></td>
+                                    <td><a th:href="@{/admin/groups/{g}(g=${g.groupname()})}" th:text="${g.groupname()}">staff</a></td>
+                                    <td class="text-end">
+                                        <form th:if="${isAdmin}" th:action="@{/admin/users/{u}/groups/{id}/delete(u=${user.username()},id=${g.id()})}"
+                                              method="post" class="d-inline" th:data-confirm="|Remove from ${g.groupname()}?|">
+                                            <button class="btn btn-sm btn-icon btn-light text-danger" title="Remove"><span class="material-symbols-rounded">close</span></button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(user.groups())}"><td colspan="3" class="text-secondary small">Not a member of any group.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <form th:if="${isAdmin}" th:object="${membershipForm}" th:action="@{/admin/users/{u}/groups(u=${user.username()})}"
+                              method="post" class="md-card-body border-top d-flex flex-wrap gap-2 align-items-end">
+                            <div class="flex-grow-1">
+                                <label class="form-label small" for="grpName">Group</label>
+                                <input class="form-control" id="grpName" th:field="*{name}" list="group-names" placeholder="staff" required>
+                                <datalist id="group-names"><option th:each="g : ${allGroups}" th:value="${g}"></option></datalist>
+                            </div>
+                            <div style="width:110px">
+                                <label class="form-label small" for="grpPrio">Priority</label>
+                                <input class="form-control" id="grpPrio" type="number" min="0" max="1000" th:field="*{priority}">
+                            </div>
+                            <button class="btn btn-tonal" type="submit"><span class="material-symbols-rounded">add</span>Add</button>
+                        </form>
+                        <p class="small text-secondary px-3 pb-2 mb-0">Lower priority is evaluated first. Only the first matching group applies unless its reply items contain
+                            <code>Fall-Through = Yes</code>; with <code>=</code> the first group to set an attribute wins.</p>
+                    </div>
+                </div>
+
+                <!-- Check items -->
+                <div class="col-xl-6">
+                    <div class="md-card h-100">
+                        <div class="md-card-header"><h2 class="md-card-title"><span class="material-symbols-rounded">rule</span> Check items (radcheck)</h2></div>
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead><tr><th>Attribute</th><th>Op</th><th>Value</th><th class="text-end"></th></tr></thead>
+                                <tbody>
+                                <tr th:each="c : ${user.checks()}">
+                                    <td class="fw-medium" th:text="${c.attribute()}">Simultaneous-Use</td>
+                                    <td><span class="badge-op" th:text="${c.op()}">:=</span></td>
+                                    <td class="font-monospace small text-break" th:text="${c.value()}">1</td>
+                                    <td class="text-end text-nowrap">
+                                        <th:block th:if="${isAdmin}">
+                                            <a th:unless="${#lists.contains(user.passwordAttributes(), c.attribute())}"
+                                               th:href="@{/admin/attributes/radcheck/{id}/edit(id=${c.id()})}" class="btn btn-sm btn-icon btn-light" title="Edit">
+                                                <span class="material-symbols-rounded">edit</span></a>
+                                            <form th:action="@{/admin/users/{u}/checks/{id}/delete(u=${user.username()},id=${c.id()})}" method="post"
+                                                  class="d-inline" th:data-confirm="|Delete ${c.attribute()}?|">
+                                                <button class="btn btn-sm btn-icon btn-light text-danger" title="Delete"><span class="material-symbols-rounded">delete</span></button>
+                                            </form>
+                                        </th:block>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <form th:if="${isAdmin}" th:object="${checkForm}" th:action="@{/admin/users/{u}/checks(u=${user.username()})}"
+                              method="post" class="md-card-body border-top">
+                            <div class="row g-2 align-items-end">
+                                <div class="col-sm-5"><label class="form-label small" for="ckAttr">Attribute</label>
+                                    <input class="form-control" id="ckAttr" th:field="*{attribute}" list="radius-attributes" placeholder="Simultaneous-Use" required></div>
+                                <div class="col-sm-2"><label class="form-label small" for="ckOp">Op</label>
+                                    <select class="form-select font-monospace" id="ckOp" th:field="*{op}">
+                                        <th:block th:replace="~{fragments/layout :: operatorOptions}"></th:block></select></div>
+                                <div class="col-sm-3"><label class="form-label small" for="ckVal">Value</label>
+                                    <input class="form-control" id="ckVal" th:field="*{value}" placeholder="1"></div>
+                                <div class="col-sm-2"><button class="btn btn-tonal w-100 justify-content-center" type="submit">
+                                    <span class="material-symbols-rounded">add</span></button></div>
+                            </div>
+                            <div class="form-text"><code>:=</code> <code>=</code> <code>+=</code> set control items; any other operator compares against the request.</div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Reply items -->
+                <div class="col-xl-6">
+                    <div class="md-card h-100">
+                        <div class="md-card-header"><h2 class="md-card-title"><span class="material-symbols-rounded">reply</span> Reply items (radreply)</h2></div>
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead><tr><th>Attribute</th><th>Op</th><th>Value</th><th class="text-end"></th></tr></thead>
+                                <tbody>
+                                <tr th:each="r : ${user.replies()}">
+                                    <td class="fw-medium" th:text="${r.attribute()}">Framed-IP-Address</td>
+                                    <td><span class="badge-op" th:text="${r.op()}">=</span></td>
+                                    <td class="font-monospace small text-break" th:text="${r.value()}">10.0.0.5</td>
+                                    <td class="text-end text-nowrap">
+                                        <th:block th:if="${isAdmin}">
+                                            <a th:href="@{/admin/attributes/radreply/{id}/edit(id=${r.id()})}" class="btn btn-sm btn-icon btn-light" title="Edit">
+                                                <span class="material-symbols-rounded">edit</span></a>
+                                            <form th:action="@{/admin/users/{u}/replies/{id}/delete(u=${user.username()},id=${r.id()})}" method="post"
+                                                  class="d-inline" th:data-confirm="|Delete ${r.attribute()}?|">
+                                                <button class="btn btn-sm btn-icon btn-light text-danger" title="Delete"><span class="material-symbols-rounded">delete</span></button>
+                                            </form>
+                                        </th:block>
+                                    </td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(user.replies())}"><td colspan="4" class="text-secondary small">No user-specific reply items.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <form th:if="${isAdmin}" th:object="${replyForm}" th:action="@{/admin/users/{u}/replies(u=${user.username()})}"
+                              method="post" class="md-card-body border-top">
+                            <div class="row g-2 align-items-end">
+                                <div class="col-sm-5"><label class="form-label small" for="rpAttr">Attribute</label>
+                                    <input class="form-control" id="rpAttr" th:field="*{attribute}" list="radius-attributes" placeholder="Framed-IP-Address" required></div>
+                                <div class="col-sm-2"><label class="form-label small" for="rpOp">Op</label>
+                                    <select class="form-select font-monospace" id="rpOp" th:field="*{op}">
+                                        <th:block th:replace="~{fragments/layout :: operatorOptions}"></th:block></select></div>
+                                <div class="col-sm-3"><label class="form-label small" for="rpVal">Value</label>
+                                    <input class="form-control" id="rpVal" th:field="*{value}" placeholder="10.0.0.5"></div>
+                                <div class="col-sm-2"><button class="btn btn-tonal w-100 justify-content-center" type="submit">
+                                    <span class="material-symbols-rounded">add</span></button></div>
+                            </div>
+                            <div class="form-text">User reply items with <code>:=</code> override group values; <code>=</code> only adds if absent.</div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <datalist th:replace="~{fragments/layout :: attributeList}"></datalist>
+        </main>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

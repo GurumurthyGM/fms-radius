@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${group.groupname()})}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar('groups')}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Group: ' + ${group.groupname()})}"></header>
+        <main class="page-content">
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                <a th:href="@{/admin/groups}" class="btn btn-sm btn-light"><span class="material-symbols-rounded">arrow_back</span>Groups</a>
+                <span class="badge badge-soft-secondary" th:text="|${#lists.size(group.members())} members|">0 members</span>
+                <form th:if="${isAdmin}" th:action="@{/admin/groups/{g}/delete(g=${group.groupname()})}" method="post" class="ms-auto"
+                      th:data-confirm="|Delete group ${group.groupname()} with all its attributes and memberships?|">
+                    <button class="btn btn-sm btn-outline-danger" type="submit"><span class="material-symbols-rounded">delete</span>Delete group</button>
+                </form>
+            </div>
+
+            <div class="row g-3">
+                <!--/* Check and reply cards share one structure; iterate over both tables. */-->
+                <div class="col-xl-6" th:each="section : ${ { {'check', 'radgroupcheck', 'rule', 'Check items', 'checks', 'Simultaneous-Use', '=='},
+                                                            {'reply', 'radgroupreply', 'reply', 'Reply items', 'replies', 'Session-Timeout', '='} } }"
+                     th:with="rows=${section[0] == 'check'} ? ${group.checks()} : ${group.replies()},
+                              formObj=${section[0] == 'check'} ? ${checkForm} : ${replyForm}">
+                    <div class="md-card h-100">
+                        <div class="md-card-header"><h2 class="md-card-title">
+                            <span class="material-symbols-rounded" th:text="${section[2]}">rule</span>
+                            <span th:text="|${section[3]} (${section[1]})|">Check items</span></h2></div>
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead><tr><th>Attribute</th><th>Op</th><th>Value</th><th class="text-end"></th></tr></thead>
+                                <tbody>
+                                <tr th:each="r : ${rows}">
+                                    <td class="fw-medium" th:text="${r.attribute()}">attr</td>
+                                    <td><span class="badge-op" th:text="${r.op()}">=</span></td>
+                                    <td class="font-monospace small text-break" th:text="${r.value()}">value</td>
+                                    <td class="text-end text-nowrap">
+                                        <th:block th:if="${isAdmin}">
+                                            <a th:href="@{/admin/attributes/{t}/{id}/edit(t=${section[1]},id=${r.id()})}" class="btn btn-sm btn-icon btn-light" title="Edit">
+                                                <span class="material-symbols-rounded">edit</span></a>
+                                            <form th:action="@{/admin/groups/{g}/{s}/{id}/delete(g=${group.groupname()},s=${section[4]},id=${r.id()})}"
+                                                  method="post" class="d-inline" th:data-confirm="|Delete ${r.attribute()}?|">
+                                                <button class="btn btn-sm btn-icon btn-light text-danger" title="Delete"><span class="material-symbols-rounded">delete</span></button>
+                                            </form>
+                                        </th:block>
+                                    </td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(rows)}"><td colspan="4" class="text-secondary small">None.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <form th:if="${isAdmin}" th:action="@{/admin/groups/{g}/{s}(g=${group.groupname()},s=${section[4]})}"
+                              method="post" class="md-card-body border-top">
+                            <div class="row g-2 align-items-end">
+                                <div class="col-sm-5"><label class="form-label small" th:for="|${section[0]}Attr|">Attribute</label>
+                                    <input class="form-control" th:id="|${section[0]}Attr|" name="attribute" list="radius-attributes"
+                                           th:placeholder="${section[5]}" required></div>
+                                <div class="col-sm-2"><label class="form-label small" th:for="|${section[0]}Op|">Op</label>
+                                    <select class="form-select font-monospace" th:id="|${section[0]}Op|" name="op">
+                                        <option th:each="o : ${operators}" th:value="${o.symbol()}" th:text="${o.symbol()}"
+                                                th:selected="${o.symbol() == section[6]}">=</option></select></div>
+                                <div class="col-sm-3"><label class="form-label small" th:for="|${section[0]}Val|">Value</label>
+                                    <input class="form-control" th:id="|${section[0]}Val|" name="value"></div>
+                                <div class="col-sm-2"><button class="btn btn-tonal w-100 justify-content-center" type="submit">
+                                    <span class="material-symbols-rounded">add</span></button></div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Members -->
+                <div class="col-12">
+                    <div class="md-card">
+                        <div class="md-card-header"><h2 class="md-card-title"><span class="material-symbols-rounded">person</span> Members (radusergroup)</h2></div>
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead><tr><th>User</th><th>Priority</th><th class="text-end"></th></tr></thead>
+                                <tbody>
+                                <tr th:each="m : ${group.members()}">
+                                    <td><a th:href="@{/admin/users/{u}(u=${m.username()})}" th:text="${m.username()}">alice</a></td>
+                                    <td><span class="badge badge-soft-secondary" th:text="${m.priority()}">1</span></td>
+                                    <td class="text-end">
+                                        <form th:if="${isAdmin}" th:action="@{/admin/groups/{g}/members/{id}/delete(g=${group.groupname()},id=${m.id()})}"
+                                              method="post" class="d-inline" th:data-confirm="|Remove ${m.username()} from the group?|">
+                                            <button class="btn btn-sm btn-icon btn-light text-danger" title="Remove"><span class="material-symbols-rounded">close</span></button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(group.members())}"><td colspan="3" class="text-secondary small">No members yet.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <form th:if="${isAdmin}" th:object="${membershipForm}" th:action="@{/admin/groups/{g}/members(g=${group.groupname()})}"
+                              method="post" class="md-card-body border-top d-flex flex-wrap gap-2 align-items-end">
+                            <div class="flex-grow-1" style="max-width:360px">
+                                <label class="form-label small" for="mName">Username</label>
+                                <input class="form-control" id="mName" th:field="*{name}" placeholder="alice" required>
+                            </div>
+                            <div style="width:110px">
+                                <label class="form-label small" for="mPrio">Priority</label>
+                                <input class="form-control" id="mPrio" type="number" min="0" max="1000" th:field="*{priority}">
+                            </div>
+                            <button class="btn btn-tonal" type="submit"><span class="material-symbols-rounded">person_add</span>Add member</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <datalist th:replace="~{fragments/layout :: attributeList}"></datalist>
+        </main>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

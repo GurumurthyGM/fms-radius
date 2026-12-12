@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('New user')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar('users')}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('New RADIUS user')}"></header>
+        <main class="page-content">
+            <div th:replace="~{fragments/layout :: flash}"></div>
+            <a th:href="@{/admin/users}" class="btn btn-sm btn-light mb-3"><span class="material-symbols-rounded">arrow_back</span>Users</a>
+
+            <div class="md-card" style="max-width: 820px">
+                <div class="md-card-body">
+                    <form th:object="${form}" th:action="@{/admin/users}" method="post" novalidate>
+                        <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger"
+                             th:text="${#strings.listJoin(#fields.globalErrors(), '; ')}"></div>
+
+                        <div class="row g-3">
+                            <div class="col-md-12">
+                                <label class="form-label" for="username">Username *</label>
+                                <input class="form-control" id="username" th:field="*{username}" autocomplete="off"
+                                       th:classappend="${#fields.hasErrors('username')} ? 'is-invalid'" placeholder="alice or alice@example.com">
+                                <div class="invalid-feedback" th:errors="*{username}"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="password">Password *</label>
+                                <div class="input-group has-validation">
+                                    <input class="form-control" id="password" type="password" th:field="*{password}" autocomplete="new-password"
+                                           th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'">
+                                    <button class="btn btn-light border" type="button" data-toggle-password="#password">
+                                        <span class="material-symbols-rounded">visibility</span></button>
+                                    <div class="invalid-feedback" th:errors="*{password}"></div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="confirmPassword">Confirm password *</label>
+                                <input class="form-control" id="confirmPassword" type="password" th:field="*{confirmPassword}"
+                                       autocomplete="new-password" th:classappend="${#fields.hasErrors('passwordConfirmed')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:errors="*{passwordConfirmed}"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="scheme">Password hash</label>
+                                <select class="form-select" id="scheme" th:field="*{scheme}">
+                                    <option th:each="s : ${schemes}" th:value="${s}" th:text="${s.attribute()}">SSHA2-512-Password</option>
+                                </select>
+                                <div class="form-text">Stored in radcheck with <code>:=</code>. SSHA2/Crypt work with PAP and EAP-TTLS/PAP.</div>
+                            </div>
+                            <div class="col-md-6 d-flex align-items-center">
+                                <div class="form-check form-switch mt-md-3">
+                                    <input class="form-check-input" type="checkbox" role="switch" id="ntHash" th:field="*{ntHash}">
+                                    <label class="form-check-label" for="ntHash">Also store NT-Password</label>
+                                    <div class="form-text">Required for MS-CHAPv2 / PEAP (Windows, Android, iOS Wi-Fi).</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="groups">Existing groups</label>
+                                <select class="form-select" id="groups" th:field="*{groups}" multiple size="5">
+                                    <option th:each="g : ${allGroups}" th:value="${g}" th:text="${g}">staff</option>
+                                </select>
+                                <div class="form-text">Ctrl/Cmd-click for several. Priority follows the order chosen (first = 1).</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="newGroups">New groups</label>
+                                <input class="form-control" id="newGroups" th:field="*{newGroups}" placeholder="guests, vlan120"
+                                       th:classappend="${#fields.hasErrors('newGroups')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:errors="*{newGroups}"></div>
+                                <div class="form-text">Comma-separated. Add check/reply attributes to them on the Groups page.</div>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary"><span class="material-symbols-rounded">person_add</span>Create user</button>
+                            <a th:href="@{/admin/users}" class="btn btn-light">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

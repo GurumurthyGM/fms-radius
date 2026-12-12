@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Auth log')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar('postauth')}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Authentication Log')}"></header>
+        <main class="page-content">
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <div class="md-card">
+                <form class="md-card-header" method="get" th:action="@{/admin/postauth}">
+                    <div class="row g-2 align-items-end flex-grow-1">
+                        <div class="col-md-3"><label class="form-label small" for="pUser">Username (prefix)</label>
+                            <input class="form-control" id="pUser" name="username" th:value="${filter.username()}"></div>
+                        <div class="col-md-2"><label class="form-label small" for="pReply">Result</label>
+                            <select class="form-select" id="pReply" name="reply">
+                                <option value="">All</option>
+                                <option value="Access-Accept" th:selected="${filter.reply() == 'Access-Accept'}">Access-Accept</option>
+                                <option value="Access-Reject" th:selected="${filter.reply() == 'Access-Reject'}">Access-Reject</option>
+                            </select></div>
+                        <div class="col-md-3"><label class="form-label small" for="pFrom">From</label>
+                            <input class="form-control" type="datetime-local" id="pFrom" name="from"
+                                   th:value="${filter.from() != null} ? ${#temporals.format(filter.from(), 'yyyy-MM-dd''T''HH:mm')}"></div>
+                        <div class="col-md-3"><label class="form-label small" for="pTo">Before</label>
+                            <input class="form-control" type="datetime-local" id="pTo" name="to"
+                                   th:value="${filter.to() != null} ? ${#temporals.format(filter.to(), 'yyyy-MM-dd''T''HH:mm')}"></div>
+                        <div class="col-md-1 d-flex gap-2">
+                            <button class="btn btn-tonal" type="submit" title="Filter"><span class="material-symbols-rounded">filter_alt</span></button>
+                            <a class="btn btn-light btn-icon" th:href="@{/admin/postauth}" title="Clear"><span class="material-symbols-rounded">close</span></a>
+                        </div>
+                    </div>
+                </form>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead><tr><th>Time</th><th>User</th><th>Result</th><th>Class</th></tr></thead>
+                        <tbody>
+                        <tr th:each="a : ${page.content}">
+                            <td class="small text-nowrap" th:text="${#temporals.format(a.authdate(), 'yyyy-MM-dd HH:mm:ss.SSS')}">-</td>
+                            <td><a th:href="@{/admin/users/{u}(u=${a.username()})}" th:text="${a.username()}">alice</a></td>
+                            <td><span class="badge" th:classappend="${a.reply() == 'Access-Accept'} ? 'badge-soft-success' : 'badge-soft-danger'"
+                                      th:text="${a.reply()}">Access-Accept</span></td>
+                            <td class="font-monospace small text-secondary" th:text="${a.radiusClass()}">-</td>
+                        </tr>
+                        <tr th:if="${page.empty}"><td colspan="4" class="empty-state">
+                            <span class="material-symbols-rounded">verified_user</span>No authentication records match</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div th:replace="~{fragments/layout :: pagination(${page})}"></div>
+            </div>
+        </main>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('NAS Clients')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar('nas')}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('NAS Clients')}"></header>
+        <main class="page-content">
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <div class="md-card">
+                <div class="md-card-header">
+                    <form class="d-flex gap-2 flex-grow-1" method="get" th:action="@{/admin/nas}" role="search">
+                        <input class="form-control" style="max-width:340px" type="search" name="q" th:value="${q}"
+                               placeholder="Search address, name or description" aria-label="Search">
+                        <button class="btn btn-tonal" type="submit"><span class="material-symbols-rounded">search</span>Search</button>
+                    </form>
+                    <a th:if="${isAdmin}" th:href="@{/admin/nas/new}" class="btn btn-primary">
+                        <span class="material-symbols-rounded">add</span>New NAS</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                        <tr><th>Address</th><th>Short name</th><th>Type</th><th>Virtual server</th><th>Secret</th>
+                            <th>Description</th><th class="text-end"></th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="n : ${page.content}">
+                            <td class="font-monospace fw-medium" th:text="${n.nasname()}">10.0.0.1</td>
+                            <td th:text="${n.shortname() ?: '-'}">sw1</td>
+                            <td><span class="badge badge-soft-secondary" th:text="${n.type()}">other</span></td>
+                            <td th:text="${n.server() ?: 'default'}">default</td>
+                            <td>
+                                <span th:if="${n.secretConfigured()}" class="badge badge-soft-success"><span class="material-symbols-rounded fs-6">key</span> set</span>
+                                <span th:unless="${n.secretConfigured()}" class="badge badge-soft-danger">missing</span>
+                            </td>
+                            <td class="text-secondary small" th:text="${n.description()}">desc</td>
+                            <td class="text-end text-nowrap">
+                                <th:block th:if="${isAdmin}">
+                                    <a th:href="@{/admin/nas/{id}/edit(id=${n.id()})}" class="btn btn-sm btn-icon btn-light" title="Edit">
+                                        <span class="material-symbols-rounded">edit</span></a>
+                                    <form th:action="@{/admin/nas/{id}/delete(id=${n.id()})}" method="post" class="d-inline"
+                                          th:data-confirm="|Delete NAS ${n.nasname()}? FreeRADIUS will stop accepting its requests after the next restart.|">
+                                        <button type="submit" class="btn btn-sm btn-icon btn-light text-danger" title="Delete">
+                                            <span class="material-symbols-rounded">delete</span></button>
+                                    </form>
+                                </th:block>
+                            </td>
+                        </tr>
+                        <tr th:if="${page.empty}"><td colspan="7" class="empty-state">
+                            <span class="material-symbols-rounded">lan</span>No NAS clients found</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div th:replace="~{fragments/layout :: pagination(${page})}"></div>
+            </div>
+            <p class="small text-secondary mt-3 d-flex align-items-center gap-1">
+                <span class="material-symbols-rounded fs-6">info</span>
+                FreeRADIUS loads this table at startup (<code>read_clients = yes</code>). Restart FreeRADIUS after changes.
+            </p>
+        </main>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Accounting')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar('accounting')}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Accounting Sessions')}"></header>
+        <main class="page-content">
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <div class="md-card">
+                <form class="md-card-header" method="get" th:action="@{/admin/accounting}">
+                    <div class="row g-2 align-items-end flex-grow-1">
+                        <div class="col-md-2"><label class="form-label small" for="fUser">Username (prefix)</label>
+                            <input class="form-control" id="fUser" name="username" th:value="${filter.username()}"></div>
+                        <div class="col-md-2"><label class="form-label small" for="fNas">NAS IP</label>
+                            <input class="form-control font-monospace" id="fNas" name="nasIp" th:value="${filter.nasIp()}"></div>
+                        <div class="col-md-2"><label class="form-label small" for="fIp">Framed IP</label>
+                            <input class="form-control font-monospace" id="fIp" name="framedIp" th:value="${filter.framedIp()}"></div>
+                        <div class="col-md-2"><label class="form-label small" for="fFrom">Started from</label>
+                            <input class="form-control" type="datetime-local" id="fFrom" name="from"
+                                   th:value="${filter.from() != null} ? ${#temporals.format(filter.from(), 'yyyy-MM-dd''T''HH:mm')}"></div>
+                        <div class="col-md-2"><label class="form-label small" for="fTo">Started before</label>
+                            <input class="form-control" type="datetime-local" id="fTo" name="to"
+                                   th:value="${filter.to() != null} ? ${#temporals.format(filter.to(), 'yyyy-MM-dd''T''HH:mm')}"></div>
+                        <div class="col-md-2 d-flex gap-2 align-items-center">
+                            <div class="form-check form-switch m-0">
+                                <input class="form-check-input" type="checkbox" role="switch" id="fOnline" name="online" value="true"
+                                       th:checked="${filter.onlineOnly()}">
+                                <label class="form-check-label small" for="fOnline">Online</label>
+                            </div>
+                            <button class="btn btn-tonal ms-auto" type="submit" title="Filter"><span class="material-symbols-rounded">filter_alt</span></button>
+                            <a class="btn btn-light btn-icon" th:href="@{/admin/accounting}" title="Clear"><span class="material-symbols-rounded">close</span></a>
+                        </div>
+                    </div>
+                </form>
+                <div class="table-responsive">
+                    <table class="table table-hover table-sm">
+                        <thead>
+                        <tr><th></th><th>User</th><th>NAS</th><th>Port</th><th>Framed IP</th><th>Calling station</th>
+                            <th>Start</th><th>Stop</th><th>Duration</th><th>In</th><th>Out</th><th>Terminate cause</th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="s : ${page.content}">
+                            <td><span th:if="${s.online()}" class="dot dot-online" title="Online"></span></td>
+                            <td><a th:href="@{/admin/users/{u}(u=${s.username()})}" th:text="${s.username()}">alice</a></td>
+                            <td class="font-monospace small" th:text="${s.nasipaddress()}">10.0.0.1</td>
+                            <td class="small" th:text="${s.nasportid()}">1</td>
+                            <td class="font-monospace small" th:text="${s.framedipaddress()}">10.1.0.5</td>
+                            <td class="font-monospace small" th:text="${s.callingstationid()}">aa-bb</td>
+                            <td class="small text-nowrap" th:text="${s.acctstarttime() != null} ? ${#temporals.format(s.acctstarttime(), 'yyyy-MM-dd HH:mm:ss')} : '-'">-</td>
+                            <td class="small text-nowrap" th:text="${s.acctstoptime() != null} ? ${#temporals.format(s.acctstoptime(), 'yyyy-MM-dd HH:mm:ss')} : '-'">-</td>
+                            <td class="small text-nowrap" th:text="${@fmt.duration(s.acctsessiontime())}">-</td>
+                            <td class="small text-nowrap" th:text="${@fmt.bytes(s.acctinputoctets())}">-</td>
+                            <td class="small text-nowrap" th:text="${@fmt.bytes(s.acctoutputoctets())}">-</td>
+                            <td class="small" th:text="${s.acctterminatecause()}">User-Request</td>
+                        </tr>
+                        <tr th:if="${page.empty}"><td colspan="12" class="empty-state">
+                            <span class="material-symbols-rounded">timeline</span>No accounting records match</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div th:replace="~{fragments/layout :: pagination(${page})}"></div>
+            </div>
+        </main>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Not found')}"></head>
+<body>
+<div class="login-wrap">
+    <div class="login-card text-center">
+        <span class="material-symbols-rounded brand-icon d-inline-block mb-3" style="font-size:2rem">search_off</span>
+        <h1 class="h4">404 · Not found</h1>
+        <p class="text-secondary" th:text="${message} ?: 'The page or record you asked for does not exist.'">The page or record you asked for does not exist.</p>
+        <a th:href="@{/admin}" class="btn btn-primary"><span class="material-symbols-rounded">home</span>Back to dashboard</a>
+    </div>
+</div>
+</body>
+</html>

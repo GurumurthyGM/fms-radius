@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar('dashboard')}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Dashboard')}"></header>
+        <main class="page-content">
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-sm-6 col-xl-3">
+                    <a th:href="@{/admin/users}" class="md-card stat-card text-reset text-decoration-none">
+                        <div class="stat-icon"><span class="material-symbols-rounded">person</span></div>
+                        <div><div class="stat-value" th:text="${stats.users}">0</div><div class="stat-label">RADIUS users</div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <a th:href="@{/admin/groups}" class="md-card stat-card text-reset text-decoration-none">
+                        <div class="stat-icon tertiary"><span class="material-symbols-rounded">groups</span></div>
+                        <div><div class="stat-value" th:text="${stats.groups}">0</div><div class="stat-label">Groups</div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <a th:href="@{/admin/nas}" class="md-card stat-card text-reset text-decoration-none">
+                        <div class="stat-icon"><span class="material-symbols-rounded">lan</span></div>
+                        <div><div class="stat-value" th:text="${stats.nasClients}">0</div><div class="stat-label">NAS clients</div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <a th:href="@{/admin/accounting(online=true)}" class="md-card stat-card text-reset text-decoration-none">
+                        <div class="stat-icon success"><span class="material-symbols-rounded">wifi</span></div>
+                        <div>
+                            <div class="stat-value" th:text="${stats.onlineSessions}">0</div>
+                            <div class="stat-label">Online sessions · <span th:text="${@fmt.bytes(stats.onlineTrafficBytes)}">0 B</span></div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <a th:href="@{/admin/postauth(reply='Access-Accept')}" class="md-card stat-card text-reset text-decoration-none">
+                        <div class="stat-icon success"><span class="material-symbols-rounded">task_alt</span></div>
+                        <div><div class="stat-value" th:text="${stats.acceptsLast24h}">0</div><div class="stat-label">Accepts (24 h)</div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <a th:href="@{/admin/postauth(reply='Access-Reject')}" class="md-card stat-card text-reset text-decoration-none">
+                        <div class="stat-icon error"><span class="material-symbols-rounded">block</span></div>
+                        <div><div class="stat-value" th:text="${stats.rejectsLast24h}">0</div><div class="stat-label">Rejects (24 h)</div></div>
+                    </a>
+                </div>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-xl-6">
+                    <div class="md-card h-100">
+                        <div class="md-card-header">
+                            <h2 class="md-card-title"><span class="material-symbols-rounded">verified_user</span> Latest authentications</h2>
+                            <a th:href="@{/admin/postauth}" class="btn btn-sm btn-tonal ms-auto">View all</a>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead><tr><th>Time</th><th>User</th><th>Result</th></tr></thead>
+                                <tbody>
+                                <tr th:each="a : ${recentAuth}">
+                                    <td class="text-nowrap small" th:text="${#temporals.format(a.authdate(), 'yyyy-MM-dd HH:mm:ss')}">-</td>
+                                    <td><a th:href="@{/admin/users/{u}(u=${a.username()})}" th:text="${a.username()}">user</a></td>
+                                    <td><span class="badge" th:classappend="${a.reply() == 'Access-Accept'} ? 'badge-soft-success' : 'badge-soft-danger'"
+                                              th:text="${a.reply()}">Access-Accept</span></td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(recentAuth)}"><td colspan="3" class="empty-state">
+                                    <span class="material-symbols-rounded">hourglass_empty</span>No authentications logged yet</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-6">
+                    <div class="md-card h-100">
+                        <div class="md-card-header">
+                            <h2 class="md-card-title"><span class="material-symbols-rounded">wifi</span> Online now</h2>
+                            <a th:href="@{/admin/accounting(online=true)}" class="btn btn-sm btn-tonal ms-auto">View all</a>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead><tr><th>User</th><th>NAS</th><th>IP</th><th>Duration</th><th>Traffic</th></tr></thead>
+                                <tbody>
+                                <tr th:each="s : ${onlineSessions}">
+                                    <td><span class="dot dot-online"></span><a th:href="@{/admin/users/{u}(u=${s.username()})}" th:text="${s.username()}">user</a></td>
+                                    <td class="font-monospace small" th:text="${s.nasipaddress()}">10.0.0.1</td>
+                                    <td class="font-monospace small" th:text="${s.framedipaddress()}">10.1.0.5</td>
+                                    <td class="small" th:text="${@fmt.duration(s.acctsessiontime())}">00:00:00</td>
+                                    <td class="small text-nowrap" th:text="${@fmt.bytes((s.acctinputoctets() ?: 0) + (s.acctoutputoctets() ?: 0))}">0 B</td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(onlineSessions)}"><td colspan="5" class="empty-state">
+                                    <span class="material-symbols-rounded">wifi_off</span>No open sessions</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

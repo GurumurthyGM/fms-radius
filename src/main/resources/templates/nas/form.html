@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${nasId == null} ? 'New NAS' : 'Edit NAS')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar('nas')}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar(${nasId == null} ? 'New NAS client' : 'Edit NAS client')}"></header>
+        <main class="page-content">
+            <div th:replace="~{fragments/layout :: flash}"></div>
+            <a th:href="@{/admin/nas}" class="btn btn-sm btn-light mb-3"><span class="material-symbols-rounded">arrow_back</span>NAS clients</a>
+
+            <div class="md-card" style="max-width: 900px">
+                <div class="md-card-body">
+                    <form th:object="${form}" method="post" novalidate
+                          th:action="${nasId == null} ? @{/admin/nas} : @{/admin/nas/{id}(id=${nasId})}">
+                        <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger" th:text="${#strings.listJoin(#fields.globalErrors(), '; ')}"></div>
+
+                        <h2 class="h6 text-secondary text-uppercase small mb-3">Identity</h2>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label" for="nasname">Address / network *</label>
+                                <input class="form-control font-monospace" id="nasname" th:field="*{nasname}"
+                                       th:classappend="${#fields.hasErrors('nasname')} ? 'is-invalid'" placeholder="10.10.0.1 or 10.10.0.0/24">
+                                <div class="invalid-feedback" th:errors="*{nasname}"></div>
+                                <div class="form-text">Source IP of the RADIUS packets, or a CIDR range of devices sharing one secret.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="shortname">Short name</label>
+                                <input class="form-control" id="shortname" th:field="*{shortname}"
+                                       th:classappend="${#fields.hasErrors('shortname')} ? 'is-invalid'" placeholder="core-sw-01">
+                                <div class="invalid-feedback" th:errors="*{shortname}"></div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" for="type">Type</label>
+                                <select class="form-select" id="type" th:field="*{type}">
+                                    <option th:each="t : ${ {'other','cisco','juniper','mikrotik','computone','livingston','max40xx','multitech','netserver','pathras','patton','portslave','tc','usrhiper'} }"
+                                            th:value="${t}" th:text="${t}">other</option>
+                                </select>
+                                <div class="form-text">Used by checkrad to verify Simultaneous-Use.</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" for="ports">Ports</label>
+                                <input class="form-control" id="ports" type="number" min="0" max="65535" th:field="*{ports}"
+                                       th:classappend="${#fields.hasErrors('ports')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:errors="*{ports}"></div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" for="server">Virtual server</label>
+                                <input class="form-control" id="server" th:field="*{server}" placeholder="default">
+                                <div class="form-text">Leave empty for <code>default</code>.</div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="description">Description</label>
+                                <input class="form-control" id="description" th:field="*{description}"
+                                       th:classappend="${#fields.hasErrors('description')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:errors="*{description}"></div>
+                            </div>
+                        </div>
+
+                        <h2 class="h6 text-secondary text-uppercase small mb-3">Security</h2>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-8">
+                                <label class="form-label" for="secret" th:text="${nasId == null} ? 'Shared secret *' : 'Shared secret'">Shared secret</label>
+                                <div class="input-group has-validation">
+                                    <input class="form-control font-monospace" id="secret" type="password" th:field="*{secret}"
+                                           th:classappend="${#fields.hasErrors('secret')} ? 'is-invalid'" autocomplete="new-password"
+                                           th:placeholder="${nasId == null} ? '' : 'Unchanged'">
+                                    <button class="btn btn-light border" type="button" data-toggle-password="#secret" title="Show / hide">
+                                        <span class="material-symbols-rounded">visibility</span></button>
+                                    <button class="btn btn-light border" type="button" data-generate-secret="#secret" title="Generate">
+                                        <span class="material-symbols-rounded">casino</span></button>
+                                    <div class="invalid-feedback" th:errors="*{secret}"></div>
+                                </div>
+                                <div class="form-text">
+                                    8–60 characters; use a long random value (the generate button makes 32). It is stored as-is because
+                                    RADIUS needs the original to sign packets, and is never shown again.
+                                    <th:block th:if="${nasId != null}">Leave empty to keep the current secret.</th:block>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" for="community">SNMP community</label>
+                                <input class="form-control" id="community" type="password" th:field="*{community}"
+                                       autocomplete="off" th:placeholder="${nasId == null} ? '' : 'Unchanged'">
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary"><span class="material-symbols-rounded">save</span>Save</button>
+                            <a th:href="@{/admin/nas}" class="btn btn-light">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

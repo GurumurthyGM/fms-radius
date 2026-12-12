@@ -1,0 +1,87 @@
+# -*- text -*-
+##
+## mods-enabled/sql -- rlm_sql with the MySQL driver (rlm_sql_mysql).
+##
+## FreeRADIUS reads users, groups and NAS clients from MySQL 8 instead of
+## the flat "users" and "clients.conf" files, and writes accounting and
+## post-auth records back to it.
+##
+## Credentials come from the container environment ($ENV{...}) so no
+## secret is committed to this file.
+##
+
+sql {
+	dialect = "mysql"
+
+	# rlm_sql_mysql is linked against libmysqlclient, which supports MySQL 8's
+	# default caching_sha2_password authentication.
+	driver = "rlm_sql_${dialect}"
+
+	mysql {
+		# Enable for production when MySQL is on another host. With TLS the
+		# caching_sha2_password handshake never needs the RSA key exchange.
+		#tls {
+		#	ca_file = "/etc/ssl/certs/mysql-ca.pem"
+		#	certificate_file = "/etc/ssl/certs/freeradius-client.pem"
+		#	private_key_file = "/etc/ssl/private/freeradius-client.key"
+		#	tls_required = yes
+		#	tls_check_cert = yes
+		#	tls_check_cert_cn = yes
+		#}
+
+		# Log MySQL warnings (truncation, etc.) only when they occur.
+		warnings = auto
+	}
+
+	server = $ENV{RADIUS_DB_HOST}
+	port = 3306
+	# Least-privilege account: SELECT on check/reply/group/nas tables,
+	# INSERT/UPDATE on radacct, INSERT on radpostauth. Created by
+	# docker/mysql/init/20-freeradius-user.sh.
+	login = $ENV{RADIUS_DB_USER}
+	password = $ENV{RADIUS_DB_PASSWORD}
+	radius_db = $ENV{RADIUS_DB_NAME}
+
+	# Same table for Start/Interim and Stop records (standard single-table layout).
+	acct_table1 = "radacct"
+	acct_table2 = "radacct"
+	postauth_table = "radpostauth"
+	authcheck_table = "radcheck"
+	groupcheck_table = "radgroupcheck"
+	authreply_table = "radreply"
+	groupreply_table = "radgroupreply"
+	usergroup_table = "radusergroup"
+
+	# On Accounting-On/Off from a NAS, close every open session of that NAS.
+	delete_stale_sessions = yes
+
+	# Connection pool. Sized from the thread pool so every worker thread can
+	# hold a connection without waiting. Total MySQL connections across a
+	# FreeRADIUS fleet = nodes x max: size MySQL max_connections accordingly.
+	pool {
+		start = ${thread[pool].start_servers}
+		min = ${thread[pool].min_spare_servers}
+		max = ${thread[pool].max_servers}
+		spare = ${thread[pool].max_spare_servers}
+		uses = 0
+		retry_delay = 30
+		lifetime = 0
+		# Recycle idle connections well before MySQL's wait_timeout.
+		idle_timeout = 60
+	}
+
+	# Load RADIUS clients from the "nas" table (stock client_query:
+	# id, nasname, shortname, type, secret, server). SQL clients inherit
+	# require_message_authenticator / limit_proxy_state from radiusd.conf
+	# (needs unlang { client_database_blastradius = yes } there).
+	# Clients are read once at startup: changes to the table
+	# need a FreeRADIUS restart (a HUP does not reload SQL clients).
+	read_clients = yes
+	client_table = "nas"
+
+	# Lets policies test membership with: if (SQL-Group == "staff") { ... }
+	group_attribute = "SQL-Group"
+
+	# Stock MySQL queries shipped with FreeRADIUS 3.2.
+	$INCLUDE ${modconfdir}/${.:name}/main/${dialect}/queries.conf
+}

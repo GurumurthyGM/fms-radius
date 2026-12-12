@@ -1,0 +1,174 @@
+# -*- text -*-
+##
+## sites-enabled/default -- virtual server for Access-Request and Accounting.
+##
+## Mounted over /etc/freeradius/sites-available/default (the stock
+## sites-enabled/default is a symlink to it).
+##
+## Differences from the stock file:
+##   * "files" is removed: users come only from SQL.
+##   * "sql" is called in authorize, accounting, session and post-auth.
+##   * Passwords are stripped from the request before post-auth logging, so
+##     radpostauth.pass never contains a cleartext password.
+##
+
+server default {
+
+listen {
+	type = auth
+	ipaddr = *
+	port = 0
+	limit {
+		max_connections = 16
+		lifetime = 0
+		idle_timeout = 30
+	}
+}
+
+listen {
+	type = acct
+	ipaddr = *
+	port = 0
+	limit {
+	}
+}
+
+listen {
+	type = auth
+	ipv6addr = ::
+	port = 0
+	limit {
+		max_connections = 16
+		lifetime = 0
+		idle_timeout = 30
+	}
+}
+
+listen {
+	type = acct
+	ipv6addr = ::
+	port = 0
+	limit {
+	}
+}
+
+authorize {
+	# Reject malformed User-Names (spaces, trailing dots, multiple @...).
+	filter_username
+
+	preprocess
+
+	# These only *detect* the auth method and set Auth-Type.
+	chap
+	mschap
+	digest
+
+	# EAP (PEAP/TTLS) returns early; the inner tunnel calls sql itself.
+	eap {
+		ok = return
+	}
+
+	# Load radcheck (control items such as Crypt-Password / NT-Password),
+	# radreply, and the group check/reply items via radusergroup.
+	sql
+
+	# No radcheck row and no group match: reject now instead of letting
+	# pap complain about a missing "known good" password.
+	if (notfound) {
+		reject
+	}
+
+	# Expiration / Login-Time check items from radcheck or radgroupcheck.
+	expiration
+	logintime
+
+	# Sets Auth-Type = PAP if a User-Password is present. rlm_pap then
+	# compares it against whichever password attribute sql loaded.
+	pap
+}
+
+authenticate {
+	# rlm_pap understands Crypt-Password, SSHA2-*-Password, NT-Password, etc.
+	Auth-Type PAP {
+		pap
+	}
+
+	# CHAP needs the cleartext password and will fail against hashes; kept
+	# so CHAP requests produce a clear reject rather than "unknown Auth-Type".
+	Auth-Type CHAP {
+		chap
+	}
+
+	# MS-CHAPv1/v2 verifies against NT-Password (MD4 of UTF-16LE password).
+	Auth-Type MS-CHAP {
+		mschap
+	}
+
+	mschap
+	digest
+	eap
+}
+
+preacct {
+	preprocess
+
+	# Builds Acct-Unique-Session-Id (-> radacct.acctuniqueid), the key that
+	# interim updates and stops use to find their start record.
+	acct_unique
+}
+
+accounting {
+	# Write Start / Interim-Update / Stop into radacct.
+	# For guaranteed delivery during MySQL outages, replace this with the
+	# "detail" module plus the buffered-sql virtual server (see guide).
+	sql
+
+	exec
+
+	attr_filter.accounting_response
+}
+
+# Simultaneous-Use enforcement reads open sessions from radacct.
+session {
+	sql
+}
+
+post-auth {
+	# Never persist cleartext secrets in radpostauth.pass.
+	update request {
+		&User-Password !* ANY
+		&CHAP-Password !* ANY
+	}
+
+	sql
+
+	exec
+
+	remove_reply_message_if_eap
+
+	Post-Auth-Type REJECT {
+		update request {
+			&User-Password !* ANY
+			&CHAP-Password !* ANY
+		}
+
+		sql
+
+		attr_filter.access_reject
+
+		eap
+
+		remove_reply_message_if_eap
+	}
+
+	Post-Auth-Type Challenge {
+	}
+}
+
+pre-proxy {
+}
+
+post-proxy {
+	eap
+}
+}

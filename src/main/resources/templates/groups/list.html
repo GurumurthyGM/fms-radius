@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Groups')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar('groups')}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Group Profiles')}"></header>
+        <main class="page-content">
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <div class="row g-3">
+                <div th:class="${isAdmin} ? 'col-xl-7' : 'col-12'">
+                    <div class="md-card">
+                        <div class="md-card-header">
+                            <form class="d-flex gap-2 flex-grow-1" method="get" th:action="@{/admin/groups}" role="search">
+                                <input class="form-control" style="max-width:320px" type="search" name="q" th:value="${q}"
+                                       placeholder="Search group name" aria-label="Search group">
+                                <button class="btn btn-tonal" type="submit"><span class="material-symbols-rounded">search</span>Search</button>
+                            </form>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead><tr><th>Group</th><th class="text-end"></th></tr></thead>
+                                <tbody>
+                                <tr th:each="g : ${page.content}">
+                                    <td><span class="material-symbols-rounded text-secondary me-2">groups</span>
+                                        <a class="fw-medium" th:href="@{/admin/groups/{g}(g=${g})}" th:text="${g}">staff</a></td>
+                                    <td class="text-end"><a th:href="@{/admin/groups/{g}(g=${g})}" class="btn btn-sm btn-tonal">Open</a></td>
+                                </tr>
+                                <tr th:if="${page.empty}"><td colspan="2" class="empty-state">
+                                    <span class="material-symbols-rounded">group_off</span>No groups found</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div th:replace="~{fragments/layout :: pagination(${page})}"></div>
+                    </div>
+                </div>
+
+                <div class="col-xl-5" th:if="${isAdmin}">
+                    <div class="md-card">
+                        <div class="md-card-header"><h2 class="md-card-title"><span class="material-symbols-rounded">group_add</span> New group</h2></div>
+                        <div class="md-card-body">
+                            <p class="small text-secondary">FreeRADIUS has no groups table: a group exists once it has an attribute or a member.
+                                Create it with its first attribute.</p>
+                            <form th:object="${form}" th:action="@{/admin/groups}" method="post" novalidate>
+                                <div class="mb-3">
+                                    <label class="form-label" for="groupname">Group name</label>
+                                    <input class="form-control" id="groupname" th:field="*{groupname}" placeholder="vlan120-staff" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label d-block">Table</label>
+                                    <div class="btn-group" role="group">
+                                        <input type="radio" class="btn-check" id="tReply" th:field="*{target}" value="reply">
+                                        <label class="btn btn-outline-primary btn-sm" for="tReply">Reply (radgroupreply)</label>
+                                        <input type="radio" class="btn-check" id="tCheck" th:field="*{target}" value="check">
+                                        <label class="btn btn-outline-primary btn-sm" for="tCheck">Check (radgroupcheck)</label>
+                                    </div>
+                                </div>
+                                <div class="row g-2 mb-3">
+                                    <div class="col-6"><label class="form-label" for="gAttr">Attribute</label>
+                                        <input class="form-control" id="gAttr" th:field="*{attribute}" list="radius-attributes" placeholder="Session-Timeout" required></div>
+                                    <div class="col-2"><label class="form-label" for="gOp">Op</label>
+                                        <select class="form-select font-monospace px-2" id="gOp" th:field="*{op}">
+                                            <th:block th:replace="~{fragments/layout :: operatorOptions}"></th:block></select></div>
+                                    <div class="col-4"><label class="form-label" for="gVal">Value</label>
+                                        <input class="form-control" id="gVal" th:field="*{value}" placeholder="3600"></div>
+                                </div>
+                                <button class="btn btn-primary" type="submit"><span class="material-symbols-rounded">add</span>Create group</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <datalist th:replace="~{fragments/layout :: attributeList}"></datalist>
+        </main>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

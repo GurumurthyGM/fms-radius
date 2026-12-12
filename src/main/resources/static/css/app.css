@@ -1,0 +1,184 @@
+/* ==========================================================================
+   RAS admin: Material Design 3-inspired theme on top of Bootstrap 5.
+   Tokens follow M3 naming so the palette can be swapped in one place.
+   ========================================================================== */
+:root {
+    --md-primary: #3f51b5;
+    --md-on-primary: #ffffff;
+    --md-primary-container: #e0e3ff;
+    --md-on-primary-container: #00105c;
+    --md-secondary-container: #dee1f9;
+    --md-surface: #fbf8ff;
+    --md-surface-container: #f0edf7;
+    --md-surface-container-high: #eae7f1;
+    --md-on-surface: #1b1b21;
+    --md-on-surface-variant: #46464f;
+    --md-outline-variant: #c7c5d0;
+    --md-success: #1b873f;
+    --md-error: #ba1a1a;
+    --md-shadow-1: 0 1px 2px rgba(0, 0, 0, .3), 0 1px 3px 1px rgba(0, 0, 0, .15);
+    --md-shadow-2: 0 1px 2px rgba(0, 0, 0, .3), 0 2px 6px 2px rgba(0, 0, 0, .15);
+    --drawer-width: 264px;
+
+    --bs-body-font-family: "Roboto", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --bs-body-bg: var(--md-surface);
+    --bs-body-color: var(--md-on-surface);
+    --bs-primary: var(--md-primary);
+    --bs-primary-rgb: 63, 81, 181;
+    --bs-border-radius: .75rem;
+    --bs-link-color: var(--md-primary);
+    --bs-link-color-rgb: 63, 81, 181;
+}
+
+body { min-height: 100vh; }
+code, .font-monospace { font-family: "Roboto Mono", ui-monospace, monospace; }
+
+.material-symbols-rounded {
+    font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+    font-size: 1.35rem;
+    line-height: 1;
+    vertical-align: middle;
+    user-select: none;
+}
+
+/* ---- App shell ---------------------------------------------------------- */
+.app { display: flex; min-height: 100vh; }
+.app-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+.nav-drawer {
+    width: var(--drawer-width);
+    background: var(--md-surface-container);
+    padding: .75rem;
+    flex-shrink: 0;
+}
+@media (min-width: 992px) {
+    .nav-drawer { position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+}
+.nav-brand { display: flex; align-items: center; gap: .75rem; padding: .75rem .75rem 1.25rem; }
+.brand-icon {
+    background: var(--md-primary); color: var(--md-on-primary);
+    border-radius: 1rem; padding: .5rem; font-size: 1.6rem;
+}
+.brand-title { font-weight: 700; font-size: 1.15rem; letter-spacing: .02em; }
+.brand-sub { font-size: .75rem; color: var(--md-on-surface-variant); }
+.nav-section {
+    font-size: .72rem; font-weight: 500; text-transform: uppercase; letter-spacing: .08em;
+    color: var(--md-on-surface-variant); padding: 1rem 1rem .4rem;
+}
+.nav-item {
+    display: flex; align-items: center; gap: .85rem;
+    height: 3rem; padding: 0 1rem; border-radius: 1.5rem;
+    color: var(--md-on-surface-variant); text-decoration: none; font-weight: 500; font-size: .92rem;
+    transition: background-color .15s ease;
+}
+.nav-item:hover { background: var(--md-surface-container-high); color: var(--md-on-surface); }
+.nav-item.active { background: var(--md-secondary-container); color: var(--md-on-primary-container); }
+.nav-item.active .material-symbols-rounded { font-variation-settings: "FILL" 1, "wght" 500, "GRAD" 0, "opsz" 24; }
+
+.top-app-bar {
+    position: sticky; top: 0; z-index: 1020;
+    display: flex; align-items: center; gap: .75rem;
+    height: 4rem; padding: 0 1.5rem;
+    background: var(--md-surface);
+    border-bottom: 1px solid var(--md-outline-variant);
+}
+.app-bar-title { font-size: 1.375rem; font-weight: 400; margin: 0; }
+.icon-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 2.5rem; height: 2.5rem; border-radius: 50%;
+    border: 0; background: transparent; color: var(--md-on-surface-variant);
+}
+.icon-btn:hover { background: var(--md-surface-container-high); }
+.chip {
+    display: inline-flex; align-items: center; gap: .4rem;
+    height: 2rem; padding: 0 .75rem; border-radius: .5rem;
+    border: 1px solid var(--md-outline-variant); font-size: .85rem; font-weight: 500;
+}
+.chip .material-symbols-rounded { font-size: 1.1rem; }
+.chip-role {
+    font-size: .68rem; padding: .1rem .4rem; border-radius: .3rem;
+    background: var(--md-primary-container); color: var(--md-on-primary-container);
+}
+
+.page-content { padding: 1.5rem; max-width: 1600px; width: 100%; }
+
+/* ---- Surfaces ----------------------------------------------------------- */
+.md-card {
+    background: #fff; border-radius: 1rem; box-shadow: var(--md-shadow-1);
+    border: 0; overflow: hidden;
+}
+.md-card-header {
+    display: flex; align-items: center; gap: .75rem; flex-wrap: wrap;
+    padding: 1rem 1.25rem; border-bottom: 1px solid var(--md-outline-variant);
+}
+.md-card-title { font-size: 1.05rem; font-weight: 500; margin: 0; display: flex; align-items: center; gap: .5rem; }
+.md-card-body { padding: 1.25rem; }
+
+.stat-card { padding: 1.25rem; display: flex; align-items: center; gap: 1rem; height: 100%; }
+.stat-icon {
+    width: 3rem; height: 3rem; border-radius: 1rem; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--md-primary-container); color: var(--md-on-primary-container);
+}
+.stat-icon.success { background: #c8f1d2; color: #00391a; }
+.stat-icon.error { background: #ffdad6; color: #410002; }
+.stat-icon.tertiary { background: #ffd8e4; color: #3e001d; }
+.stat-value { font-size: 1.75rem; font-weight: 500; line-height: 1.1; }
+.stat-label { font-size: .82rem; color: var(--md-on-surface-variant); }
+
+/* ---- Tables ------------------------------------------------------------- */
+.table { margin: 0; --bs-table-bg: transparent; }
+.table > thead th {
+    font-size: .75rem; font-weight: 500; text-transform: uppercase; letter-spacing: .05em;
+    color: var(--md-on-surface-variant); border-bottom-width: 1px; white-space: nowrap;
+    padding: .75rem 1rem;
+}
+.table > tbody td { padding: .7rem 1rem; vertical-align: middle; }
+.table-hover > tbody > tr:hover > * { --bs-table-bg-state: var(--md-surface-container); }
+
+/* ---- Buttons (M3 filled / tonal / text) ---------------------------------- */
+.btn { border-radius: 1.25rem; font-weight: 500; padding-inline: 1.1rem; display: inline-flex; align-items: center; gap: .35rem; }
+.btn .material-symbols-rounded { font-size: 1.15rem; }
+.btn-primary { --bs-btn-bg: var(--md-primary); --bs-btn-border-color: var(--md-primary);
+    --bs-btn-hover-bg: #34449a; --bs-btn-hover-border-color: #34449a; box-shadow: var(--md-shadow-1); }
+.btn-tonal { background: var(--md-secondary-container); color: var(--md-on-primary-container); border: 0; }
+.btn-tonal:hover { background: #cfd3f2; color: var(--md-on-primary-container); }
+.btn-icon { padding: .25rem; border-radius: 50%; width: 2.1rem; height: 2.1rem; justify-content: center; }
+.btn-sm.btn-icon { width: 1.9rem; height: 1.9rem; }
+
+/* ---- Forms -------------------------------------------------------------- */
+.form-control, .form-select { border-radius: .5rem; padding: .6rem .85rem; border-color: var(--md-outline-variant); }
+.form-control:focus, .form-select:focus { border-color: var(--md-primary); box-shadow: 0 0 0 .2rem rgba(63, 81, 181, .18); }
+.form-floating > .form-control, .form-floating > .form-select { height: 3.5rem; }
+.form-text { font-size: .78rem; }
+
+/* ---- Badges ------------------------------------------------------------- */
+.badge-op {
+    font-family: "Roboto Mono", monospace; font-size: .8rem; padding: .2rem .5rem; border-radius: .4rem;
+    background: var(--md-primary-container); color: var(--md-on-primary-container);
+}
+.badge-soft-success { background: #c8f1d2; color: #00391a; }
+.badge-soft-danger { background: #ffdad6; color: #410002; }
+.badge-soft-secondary { background: var(--md-surface-container-high); color: var(--md-on-surface-variant); }
+.badge { font-weight: 500; border-radius: .4rem; }
+.dot { display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; margin-right: .35rem; }
+.dot-online { background: var(--md-success); box-shadow: 0 0 0 3px rgba(27, 135, 63, .2); }
+
+.empty-state { padding: 3rem 1rem; text-align: center; color: var(--md-on-surface-variant); }
+.empty-state .material-symbols-rounded { font-size: 3rem; opacity: .5; display: block; margin-bottom: .5rem; }
+
+/* ---- Login -------------------------------------------------------------- */
+.login-wrap {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1rem;
+    background: radial-gradient(circle at 20% 20%, var(--md-primary-container), transparent 50%),
+                radial-gradient(circle at 80% 80%, #ffd8e4, transparent 45%), var(--md-surface);
+}
+.login-card { width: 100%; max-width: 400px; padding: 2.25rem; border-radius: 1.75rem; box-shadow: var(--md-shadow-2); background: #fff; }
+
+.alert { border-radius: .75rem; border: 0; }
+
+/* Inline add-forms: buttons match the height of the inputs beside them. */
+form .row.align-items-end > div > .btn,
+form.align-items-end > .btn { height: calc(1.5em + 1.2rem + 2px); }
+.input-group > .btn { border-radius: 0; }
+.input-group > .btn:last-of-type { border-top-right-radius: .5rem; border-bottom-right-radius: .5rem; }

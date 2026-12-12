@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Users')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar('users')}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('RADIUS Users')}"></header>
+        <main class="page-content">
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <div class="md-card" style="max-width: 900px">
+                <div class="md-card-header">
+                    <form class="d-flex gap-2 flex-grow-1" method="get" th:action="@{/admin/users}" role="search">
+                        <input class="form-control" style="max-width:340px" type="search" name="q" th:value="${q}"
+                               placeholder="Search username" aria-label="Search username">
+                        <button class="btn btn-tonal" type="submit"><span class="material-symbols-rounded">search</span>Search</button>
+                    </form>
+                    <a th:if="${isAdmin}" th:href="@{/admin/users/new}" class="btn btn-primary">
+                        <span class="material-symbols-rounded">person_add</span>New user</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead><tr><th>Username</th><th class="text-end"></th></tr></thead>
+                        <tbody>
+                        <tr th:each="u : ${page.content}">
+                            <td>
+                                <span class="material-symbols-rounded text-secondary me-2">account_circle</span>
+                                <a class="fw-medium" th:href="@{/admin/users/{u}(u=${u})}" th:text="${u}">alice</a>
+                            </td>
+                            <td class="text-end">
+                                <a th:href="@{/admin/users/{u}(u=${u})}" class="btn btn-sm btn-tonal">Open</a>
+                            </td>
+                        </tr>
+                        <tr th:if="${page.empty}"><td colspan="2" class="empty-state">
+                            <span class="material-symbols-rounded">person_off</span>No users found</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div th:replace="~{fragments/layout :: pagination(${page})}"></div>
+            </div>
+        </main>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
